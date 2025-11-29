@@ -1,8 +1,13 @@
 // Tipos para la estructura del proyecto - Serializable para backend
 
 export interface Position {
-  x: number; // 0-1 (0 = left, 1 = right)
-  y: number; // 0-1 (0 = top, 1 = bottom)
+  x: number; // 0-1 (0 = left edge, 1 = right edge)
+  y: number; // 0-1 (0 = top edge, 1 = bottom edge)
+  // NOTE: Position system behavior:
+  // - For videos: Full-size videos (1x1) at (0,0) position from top-left corner
+  //   All other videos are centered on the position point (0.5, 0.5 = center of canvas)
+  // - For text: Always centered on the position point (0.5, 0.5 = center of canvas)
+  // RECOMMENDED: Use (0.5, 0.5) for center positioning to avoid issues
 }
 
 export interface Size {

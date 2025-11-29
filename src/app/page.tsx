@@ -20,7 +20,7 @@ export default function Home() {
         {/* Left: Player and Timeline */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Player Area */}
-          <div className="flex-1 overflow-auto">
+          <div className="flex-1 overflow-hidden min-h-0">
             <VideoPlayer />
           </div>
 

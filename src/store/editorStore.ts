@@ -68,7 +68,7 @@ const defaultVideoAsset: VideoAsset = {
   src: undefined,
   startFrame: 0,
   endFrame: 300,
-  position: { x: 0, y: 0 },
+  position: { x: 0.5, y: 0.5 }, // Center position - works correctly with current rendering system
   size: { width: 1, height: 1 },
   zIndex: 0,
 };

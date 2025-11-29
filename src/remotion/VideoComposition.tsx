@@ -1,5 +1,5 @@
 import { useVideoConfig, useCurrentFrame, interpolate, AbsoluteFill, Video } from 'remotion';
-import { useEffect, useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Asset, TextAsset } from '@/types/project';
 
 interface VideoCompositionProps {
@@ -9,11 +9,12 @@ interface VideoCompositionProps {
 export const VideoComposition: React.FC<VideoCompositionProps> = ({ assets }) => {
   const { fps, durationInFrames } = useVideoConfig();
   const frame = useCurrentFrame();
-  const [hasVideo, setHasVideo] = useState(false);
 
   // Separate assets by type
   const videoAssets = useMemo(() => {
-    return assets.filter((a) => a.type === 'video') as Extract<Asset, { type: 'video' }>[];
+    return assets
+      .filter((a) => a.type === 'video')
+      .sort((a, b) => a.zIndex - b.zIndex) as Extract<Asset, { type: 'video' }>[];
   }, [assets]);
 
   const textAssets = useMemo(() => {
@@ -21,20 +22,6 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({ assets }) =>
       .filter((a) => a.type === 'text')
       .sort((a, b) => (a as TextAsset).zIndex - (b as TextAsset).zIndex) as TextAsset[];
   }, [assets]);
-
-  // Check if any video is available
-  const videoSrc = videoAssets[0]?.src;
-
-  useEffect(() => {
-    if (videoSrc) {
-      const video = document.createElement('video');
-      video.src = videoSrc;
-      video.addEventListener('loadeddata', () => setHasVideo(true));
-      video.addEventListener('error', () => setHasVideo(false));
-    } else {
-      setHasVideo(false);
-    }
-  }, [videoSrc]);
 
   // Background gradient animation based on frame
   const backgroundHue = interpolate(
@@ -111,6 +98,8 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({ assets }) =>
             position: 'absolute',
             left: `${x}%`,
             top: `${y}%`,
+            // Position from top-left corner: (0,0) = top-left, (1,1) = bottom-right
+            // For text, we want to center it on the position point for better control
             transform: 'translate(-50%, -50%)',
             color: `rgba(${asset.style.color.r}, ${asset.style.color.g}, ${asset.style.color.b}, ${asset.style.color.a})`,
             fontFamily: asset.style.fontFamily,
@@ -150,11 +139,16 @@ export const VideoComposition: React.FC<VideoCompositionProps> = ({ assets }) =>
               top: `${y}%`,
               width: `${width}%`,
               height: `${height}%`,
-              transform: 'translate(-50%, -50%)',
+              // Position system: coordinates are centered on the point
+              // (0.5, 0.5) = center of canvas, (0, 0) = top-left but centered (may go outside)
+              // For full-size videos at (0, 0), we position from corner instead
+              transform: videoAsset.size.width === 1 && videoAsset.size.height === 1 && videoAsset.position.x === 0 && videoAsset.position.y === 0
+                ? 'none' // Full-size video at (0,0) fills from top-left corner
+                : 'translate(-50%, -50%)', // All other cases: center on position point
               zIndex: videoAsset.zIndex,
             }}
           >
-            {hasVideo && videoAsset.src ? (
+            {videoAsset.src ? (
               <Video
                 src={videoAsset.src}
                 startFrom={videoAsset.startFrame}
